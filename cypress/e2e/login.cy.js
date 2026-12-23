@@ -22,6 +22,16 @@ describe('login spec', () => {
     cy.wrap(alertStub).should('have.been.calledWith', pesan);
   };
 
+  it('DIAGNOSA koneksi API', () => {
+    cy.request({
+      url: 'https://forum-api.dicoding.dev/v1/users',
+      failOnStatusCode: false,
+    }).then((res) => {
+      const cors = res.headers['access-control-allow-origin'];
+      throw new Error(`STATUS: ${res.status}, CORS: ${cors}`);
+    });
+  });
+
   it('should display login page correctly', () => {
     cy.get('input[placeholder="email"]').should('be.visible');
     cy.get('input[placeholder="Password"]').should('be.visible');

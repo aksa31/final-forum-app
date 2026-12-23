@@ -22,6 +22,7 @@ function LoginInput({ onLogin }) {
 }
 
 LoginInput.propTypes = {
+  /** Callback function when the login form is submitted */
   onLogin: PropTypes.func.isRequired,
 };
 

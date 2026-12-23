@@ -8,7 +8,7 @@ function useInput(defaultValue = '') {
     setValue(target.value);
   }
 
-  return [value, handleChangeValue, setValue];
+  return [value, setValue];
 }
 
 export default useInput;

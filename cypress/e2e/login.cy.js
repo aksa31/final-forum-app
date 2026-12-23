@@ -11,54 +11,39 @@ describe('login spec', () => {
   beforeEach(() => {
     cy.visit('http://127.0.0.1:5173/');
   });
-  it('should display login page correctly', () => {
-    cy.visit('http://127.0.0.1:5173/');
 
-    // memverifikasi elemen yang harus tampak pada halaman login
+  // ↓ fungsi bantu diletakkan di sini
+  const klikLoginDanCekAlert = (pesan) => {
+    const alertStub = cy.stub();
+    cy.on('window:alert', alertStub);
+
+    cy.get('button').contains(/^Login$/).click();
+
+    cy.wrap(alertStub).should('have.been.calledWith', pesan);
+  };
+
+  it('should display login page correctly', () => {
     cy.get('input[placeholder="email"]').should('be.visible');
     cy.get('input[placeholder="Password"]').should('be.visible');
     cy.get('button').contains(/^Login$/).should('be.visible');
   });
 
-  it('should display alert when mail is empty', () => {
-    cy.get('button').contains(/^Login$/).click();
-
-    cy.on('window:alert', (str) => {
-      expect(str).to.equal('"email" is not allowed to be empty');
-    });
+  it('should display alert when email is empty', () => {
+    klikLoginDanCekAlert('"email" is not allowed to be empty');
   });
 
   it('should display alert when password is empty', () => {
-    // mengisi email
     cy.get('input[placeholder="email"]').type('test@gmail.com');
-
-    // klik tombol login tanpa mengisi password
-    cy.get('button').contains(/^Login$/).click();
-
-    // memverifikasi window.alert untuk menampilkan pesan dari API
-    cy.on('window:alert', (str) => {
-      expect(str).to.equal('"password" is not allowed to be empty');
-    });
+    klikLoginDanCekAlert('"password" is not allowed to be empty');
   });
 
   it('should display alert when email and password are wrong', () => {
-    // mengisi email
     cy.get('input[placeholder="email"]').type('test@gmail.com');
-
-    // mengisi password yang salah
     cy.get('input[placeholder="Password"]').type('wrong_password');
-
-    // menekan tombol Login
-    cy.get('button').contains(/^Login$/).click();
-
-    // memverifikasi window.alert untuk menampilkan pesan dari API
-    cy.on('window:alert', (str) => {
-      expect(str).to.equal('User ID or password is wrong');
-    });
+    klikLoginDanCekAlert('User ID or password is wrong');
   });
 
   it('should display homepage when email and password are correct', () => {
-    // jika ada alert, gagalkan tes dan tampilkan pesannya
     cy.on('window:alert', (message) => {
       throw new Error(`ALERT DARI APLIKASI: ${message}`);
     });
@@ -70,4 +55,4 @@ describe('login spec', () => {
     cy.get('nav.navigation', { timeout: 15000 }).should('be.visible');
     cy.get('button').contains('Sign Out').should('be.visible');
   });
-})
+});

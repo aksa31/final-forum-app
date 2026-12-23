@@ -16,7 +16,7 @@ function LoginPage() {
         <MdForum />
       </header>
       <article className="login-page__main">
-        <h2>Forum App</h2>
+        <h2>Final Forum App</h2>
         <LoginInput onLogin={onLogin} />
         <p>
           Don&apos;t have an account?

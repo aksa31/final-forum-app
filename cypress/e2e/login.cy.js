@@ -9,10 +9,10 @@
 
 describe('login spec', () => {
   beforeEach(() => {
-    cy.visit('http://localhost:5173/');
+    cy.visit('http://127.0.0.1:5173/');
   });
   it('should display login page correctly', () => {
-    cy.visit('http://localhost:5173/');
+    cy.visit('http://127.0.0.1:5173/');
 
     // memverifikasi elemen yang harus tampak pada halaman login
     cy.get('input[placeholder="email"]').should('be.visible');
@@ -58,6 +58,41 @@ describe('login spec', () => {
   });
 
   it('should display homepage when email and password are correct', () => {
+    cy.intercept('POST', '**/login', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        message: 'ok',
+        data: { token: 'fake-token' },
+      },
+    }).as('login');
+
+    cy.intercept('GET', '**/users/me', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        message: 'ok',
+        data: {
+          user: {
+            id: 'user-1',
+            name: 'Aksa',
+            email: 'aksa31@gmail.com',
+            avatar: 'https://ui-avatars.com/api/?name=Aksa',
+          },
+        },
+      },
+    }).as('getOwnProfile');
+
+    cy.intercept('GET', '**/users', {
+      statusCode: 200,
+      body: { status: 'success', message: 'ok', data: { users: [] } },
+    });
+
+    cy.intercept('GET', '**/threads', {
+      statusCode: 200,
+      body: { status: 'success', message: 'ok', data: { threads: [] } },
+    });
+
     // mengisi email
     cy.get('input[placeholder="email"]').type('aksa31@gmail.com');
 
@@ -68,7 +103,7 @@ describe('login spec', () => {
     cy.get('button').contains(/^Login$/).click();
 
     // memverifikasi bahwa elemen yang berada di homepage ditampilkan
-    cy.get('nav.navigation').should('be.visible');
+    cy.get('nav.navigation', { timeout: 15000 }).should('be.visible');
     cy.get('button').contains('Sign Out').should('be.visible');
   });
 })

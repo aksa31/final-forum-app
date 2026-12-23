@@ -18,4 +18,5 @@ jobs:
       - name: npm install and test
         run: |
           npm install
+          npx playwright install --with-deps chromium
           npm run ci:test

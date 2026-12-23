@@ -6,7 +6,6 @@ function threadsReducer(threads = [], action = {}) {
     return action.payload.threads;
   case ActionType.CREATE_THREADS:
     return [action.payload.thread, ...threads];
-
   case ActionType.UP_VOTE_THREAD: {
     const { threadId, userId } = action.payload;
     return threads.map((thread) => {
@@ -20,7 +19,6 @@ function threadsReducer(threads = [], action = {}) {
       };
     });
   }
-
   case ActionType.DOWN_VOTE_THREAD: {
     const { threadId, userId } = action.payload;
     return threads.map((thread) => {
@@ -34,7 +32,6 @@ function threadsReducer(threads = [], action = {}) {
       };
     });
   }
-
   case ActionType.NEUTRALIZE_VOTE_THREAD: {
     const { threadId, userId } = action.payload;
     return threads.map((thread) => {

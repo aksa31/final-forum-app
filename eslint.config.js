@@ -1,6 +1,9 @@
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+import storybook from 'eslint-plugin-storybook';
 import globals from 'globals';
 import pluginls from '@eslint/js';
-import pluginReact from 'eslint-plugin-react/flat';
+import pluginReact from 'eslint-plugin-react';
+import pluginCypress from 'eslint-plugin-cypress';
 import daStyle from 'eslint-config-dicodingacademy';
 
 export default [
@@ -15,4 +18,5 @@ export default [
   pluginReact.configs.flat.recommended,
   pluginReact.configs.flat['jsx-runtime'],
   daStyle,
+  ...storybook.configs['flat/recommended'],
 ];

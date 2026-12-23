@@ -1,6 +1,7 @@
 import globals from 'globals';
 import pluginls from '@eslint/js';
-import pluginReact from 'eslint-plugin-react/flat';
+import pluginReact from 'eslint-plugin-react';
+import pluginCypress from 'eslint-plugin-cypress';
 import daStyle from 'eslint-config-dicodingacademy';
 
 export default [

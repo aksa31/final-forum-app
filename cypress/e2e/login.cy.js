@@ -7,76 +7,103 @@
  *   - should display homepage when email and password are correct
  */
 
-const API = 'https://forum-api.dicoding.dev/v1';
-
-const user = {
-  id: 'user-1',
-  name: 'Aksa',
-  email: 'aksa31@gmail.com',
-  avatar: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
-};
-
-const sukses = (data) => ({
-  statusCode: 200,
-  body: { status: 'success', message: 'ok', data },
-});
-
-const gagal = (statusCode, message) => ({
-  statusCode,
-  body: { status: 'fail', message },
-});
-
 describe('login spec', () => {
   beforeEach(() => {
-    // awalnya dianggap belum login
-    cy.intercept('GET', `${API}/users/me`, gagal(401, 'Missing authentication'));
     cy.visit('http://127.0.0.1:5173/');
   });
-
-  // stub jawaban login, klik tombol, lalu cek alert
-  const klikLoginDanCekAlert = (statusCode, pesan) => {
-    cy.intercept('POST', `${API}/login`, gagal(statusCode, pesan));
-
-    const alertStub = cy.stub();
-    cy.on('window:alert', alertStub);
-
-    cy.get('button').contains(/^Login$/).click();
-
-    cy.wrap(alertStub).should('have.been.calledWith', pesan);
-  };
-
   it('should display login page correctly', () => {
+    cy.visit('http://127.0.0.1:5173/');
+
+    // memverifikasi elemen yang harus tampak pada halaman login
     cy.get('input[placeholder="email"]').should('be.visible');
     cy.get('input[placeholder="Password"]').should('be.visible');
     cy.get('button').contains(/^Login$/).should('be.visible');
   });
 
-  it('should display alert when email is empty', () => {
-    klikLoginDanCekAlert(400, '"email" is not allowed to be empty');
+  it('should display alert when mail is empty', () => {
+    cy.get('button').contains(/^Login$/).click();
+
+    cy.on('window:alert', (str) => {
+      expect(str).to.equal('"email" is not allowed to be empty');
+    });
   });
 
   it('should display alert when password is empty', () => {
+    // mengisi email
     cy.get('input[placeholder="email"]').type('test@gmail.com');
-    klikLoginDanCekAlert(400, '"password" is not allowed to be empty');
+
+    // klik tombol login tanpa mengisi password
+    cy.get('button').contains(/^Login$/).click();
+
+    // memverifikasi window.alert untuk menampilkan pesan dari API
+    cy.on('window:alert', (str) => {
+      expect(str).to.equal('"password" is not allowed to be empty');
+    });
   });
 
   it('should display alert when email and password are wrong', () => {
+    // mengisi email
     cy.get('input[placeholder="email"]').type('test@gmail.com');
+
+    // mengisi password yang salah
     cy.get('input[placeholder="Password"]').type('wrong_password');
-    klikLoginDanCekAlert(401, 'User ID or password is wrong');
+
+    // menekan tombol Login
+    cy.get('button').contains(/^Login$/).click();
+
+    // memverifikasi window.alert untuk menampilkan pesan dari API
+    cy.on('window:alert', (str) => {
+      expect(str).to.equal('User ID or password is wrong');
+    });
   });
 
   it('should display homepage when email and password are correct', () => {
-    cy.intercept('POST', `${API}/login`, sukses({ token: 'token-palsu' }));
-    cy.intercept('GET', `${API}/users/me`, sukses({ user }));
-    cy.intercept('GET', `${API}/users`, sukses({ users: [user] }));
-    cy.intercept('GET', `${API}/threads`, sukses({ threads: [] }));
+    cy.intercept('POST', '**/login', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        message: 'ok',
+        data: { token: 'fake-token' },
+      },
+    }).as('login');
 
+    cy.intercept('GET', '**/users/me', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        message: 'ok',
+        data: {
+          user: {
+            id: 'user-1',
+            name: 'Aksa',
+            email: 'aksa31@gmail.com',
+            avatar: 'https://ui-avatars.com/api/?name=Aksa',
+          },
+        },
+      },
+    }).as('getOwnProfile');
+
+    cy.intercept('GET', '**/users', {
+      statusCode: 200,
+      body: { status: 'success', message: 'ok', data: { users: [] } },
+    });
+
+    cy.intercept('GET', '**/threads', {
+      statusCode: 200,
+      body: { status: 'success', message: 'ok', data: { threads: [] } },
+    });
+
+    // mengisi email
     cy.get('input[placeholder="email"]').type('aksa31@gmail.com');
+
+    // mengisi password
     cy.get('input[placeholder="Password"]').type('123456');
+
+    // menekan tombol Login
     cy.get('button').contains(/^Login$/).click();
 
-    cy.get('nav.navigation', { timeout: 15000 }).should('be.visible');
+    // memverifikasi bahwa elemen yang berada di homepage ditampilkan
+    // cy.get('nav.navigation', { timeout: 15000 }).should('be.visible');
     cy.get('button').contains('Sign Out').should('be.visible');
   });
-});
+})

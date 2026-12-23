@@ -58,16 +58,18 @@ describe('login spec', () => {
   });
 
   it('should display homepage when email and password are correct', () => {
-    // mengisi email
+    cy.intercept('POST', '**/login').as('login');
+    cy.on('window:alert', (str) => cy.log(`ALERT: ${str}`));
+
     cy.get('input[placeholder="email"]').type('aksa31@gmail.com');
-
-    // mengisi password
     cy.get('input[placeholder="Password"]').type('123456');
-
-    // menekan tombol Login
     cy.get('button').contains(/^Login$/).click();
 
-    // memverifikasi bahwa elemen yang berada di homepage ditampilkan
+    cy.wait('@login').then(({ request, response }) => {
+      expect(request.url).to.not.include('undefined');
+      expect(response.statusCode).to.equal(200);
+    });
+
     cy.get('nav.navigation', { timeout: 15000 }).should('be.visible');
     cy.get('button').contains('Sign Out').should('be.visible');
   });

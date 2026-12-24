@@ -106,4 +106,4 @@ describe('login spec', () => {
     cy.get('nav.navigation', { timeout: 15000 }).should('be.visible');
     cy.get('button').contains('Sign Out').should('be.visible');
   });
-})
+});
